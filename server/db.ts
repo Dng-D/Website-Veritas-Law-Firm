@@ -1,0 +1,12 @@
+import Database from "better-sqlite3";
+import fs from "node:fs";
+import path from "node:path";
+const databasePath = process.env.DATABASE_PATH || path.resolve(process.cwd(), "data/veritas.sqlite");
+fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+export const db = new Database(databasePath);
+db.pragma("journal_mode = WAL");
+db.exec(`CREATE TABLE IF NOT EXISTS consultation_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, phone TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','in_progress','closed')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); CREATE TABLE IF NOT EXISTS articles (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, title_vi TEXT NOT NULL, title_en TEXT NOT NULL, excerpt_vi TEXT NOT NULL, excerpt_en TEXT NOT NULL, content_vi TEXT NOT NULL, content_en TEXT NOT NULL, category_vi TEXT NOT NULL, category_en TEXT NOT NULL, cover_image TEXT, is_published INTEGER NOT NULL DEFAULT 0, published_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
+export type ArticleRow = { id:number; slug:string; title_vi:string; title_en:string; excerpt_vi:string; excerpt_en:string; content_vi:string; content_en:string; category_vi:string; category_en:string; cover_image:string|null; is_published:number; published_at:string|null; created_at:string; updated_at:string };
+export type ConsultationRow = { id:number; full_name:string; phone:string; message:string; status:string; created_at:string; updated_at:string };
+export const serializeArticle = (row:ArticleRow) => ({ id:row.id, slug:row.slug, titleVi:row.title_vi, titleEn:row.title_en, excerptVi:row.excerpt_vi, excerptEn:row.excerpt_en, contentVi:row.content_vi, contentEn:row.content_en, categoryVi:row.category_vi, categoryEn:row.category_en, coverImage:row.cover_image, isPublished:Boolean(row.is_published), publishedAt:row.published_at, createdAt:row.created_at, updatedAt:row.updated_at });
+export const serializeConsultation = (row:ConsultationRow) => ({ id:row.id, fullName:row.full_name, phone:row.phone, message:row.message, status:row.status, createdAt:row.created_at, updatedAt:row.updated_at });

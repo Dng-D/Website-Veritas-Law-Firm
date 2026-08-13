@@ -1,0 +1,10 @@
+export type Article = { id:number; slug:string; titleVi:string; titleEn:string; excerptVi:string; excerptEn:string; contentVi:string; contentEn:string; categoryVi:string; categoryEn:string; coverImage:string|null; isPublished:boolean; publishedAt:string|null; createdAt:string; updatedAt:string };
+export type Consultation = { id:number; fullName:string; phone:string; message:string; status:string; createdAt:string; updatedAt:string };
+type ApiError = Error & { status?:number };
+async function request<T>(url:string, init:RequestInit={}){const response=await fetch(url,{credentials:"include",headers:{"Content-Type":"application/json",...(init.headers||{})},...init});if(!response.ok){const body=await response.json().catch(()=>({}));const error=Object.assign(new Error(body.message||"Yêu cầu không thành công."),{status:response.status})as ApiError;throw error;}return response.json()as Promise<T>;}
+export const api={
+  articles:()=>request<Article[]>("/api/articles"), article:(slug:string)=>request<Article>(`/api/articles/${slug}`),
+  submitConsultation:(input:{fullName:string;phone:string;message:string})=>request<{success:true;notificationSent:boolean}>("/api/consultations",{method:"POST",body:JSON.stringify(input)}),
+  me:()=>request<{user:{username:string;role:"admin"}|null}>("/api/auth/me"), login:(username:string,password:string)=>request<{user:{username:string;role:"admin"}}>("/api/auth/login",{method:"POST",body:JSON.stringify({username,password})}), logout:()=>request<{success:true}>("/api/auth/logout",{method:"POST"}),
+  adminArticles:()=>request<Article[]>("/api/admin/articles"), adminConsultations:()=>request<Consultation[]>("/api/admin/consultations"), createArticle:(input:Omit<Article,"id"|"publishedAt"|"createdAt"|"updatedAt">)=>request<{success:true}>("/api/admin/articles",{method:"POST",body:JSON.stringify(input)}), updateArticle:(id:number,input:Omit<Article,"id"|"publishedAt"|"createdAt"|"updatedAt">)=>request<{success:true}>(`/api/admin/articles/${id}`,{method:"PUT",body:JSON.stringify(input)}), deleteArticle:(id:number)=>request<{success:true}>(`/api/admin/articles/${id}`,{method:"DELETE"}),
+};

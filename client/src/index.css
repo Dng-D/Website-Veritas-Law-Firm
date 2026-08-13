@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --color-background: #f4f0e7;
+  --color-foreground: #172d46;
+  --color-card: #faf8f2;
+  --color-card-foreground: #172d46;
+  --color-popover: #faf8f2;
+  --color-popover-foreground: #172d46;
+  --color-primary: #172d46;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e9e3d7;
+  --color-secondary-foreground: #172d46;
+  --color-muted: #e9e3d7;
+  --color-muted-foreground: #6e7886;
+  --color-accent: #e7c56d;
+  --color-accent-foreground: #172d46;
+  --color-border: #d7d1c6;
+  --color-input: #d7d1c6;
+  --color-ring: #c8a74e;
+  --radius: .75rem;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; background: #f4f0e7; }
+  body { @apply m-0 min-w-80 bg-background font-sans text-foreground antialiased; }
+  button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  a { text-decoration: none; }
+  ::selection { background: #c8a74e; color: #172d46; }
+}
+
+.section-eyebrow { @apply text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b6e35]; }
+.veritas-input { @apply w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white outline-none placeholder:text-white/40 transition focus:border-[#e7c56d] focus:bg-white/10 focus:ring-2 focus:ring-[#e7c56d]/20; }
+.article-prose p:first-child::first-letter { float: left; margin-right: .45rem; font-family: "Playfair Display", Georgia, serif; font-size: 4.5rem; line-height: .75; color: #8b6e35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  a, button, input, textarea { transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  button:active, a:active { transform: scale(.98); }
+}

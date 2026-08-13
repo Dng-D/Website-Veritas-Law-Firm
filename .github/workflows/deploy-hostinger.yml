@@ -1,0 +1,50 @@
+name: Test and deploy to Hostinger VPS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: veritas-production
+  cancel-in-progress: false
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify code
+        run: pnpm run check && pnpm run test && pnpm run build
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${PORT:-22}" -H "$HOST" >> ~/.ssh/known_hosts
+      - name: Transfer application
+        env:
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          USER: ${{ secrets.HOSTINGER_USERNAME }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          APP_DIR: ${{ secrets.HOSTINGER_APP_DIR }}
+        run: |
+          rsync -az --delete --exclude '.git' --exclude 'node_modules' --exclude 'dist' --exclude '.env' --exclude 'data' -e "ssh -p ${PORT:-22}" ./ "$USER@$HOST:$APP_DIR/"
+      - name: Deploy and health check
+        env:
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          USER: ${{ secrets.HOSTINGER_USERNAME }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          APP_DIR: ${{ secrets.HOSTINGER_APP_DIR }}
+        run: |
+          ssh -p "${PORT:-22}" "$USER@$HOST" "HOSTINGER_APP_DIR='$APP_DIR' bash '$APP_DIR/scripts/deploy-hostinger.sh'"
+          ssh -p "${PORT:-22}" "$USER@$HOST" "curl --fail --silent http://127.0.0.1:3000/health"
